@@ -1,0 +1,306 @@
+FastAPI Standard 程度學習 Roadmap
+
+目標與定位
+
+目標：具備獨立開發、測試、部署及維護 REST API 的實務能力。
+
+本 Roadmap 的「Standard」是本計畫定義的實務能力標準，並非 FastAPI
+官方認證或等級。
+
+建議學習週期：8 週 建議投入時間：每週 6–10 小時 預估總時數：48–80 小時
+
+完成後應具備的能力： - 設計及實作 RESTful API。 - 使用 Pydantic
+驗證輸入資料及定義輸出格式。 - 使用 SQLAlchemy 2.0 操作 MariaDB。 -
+管理資料庫 Session、Transaction 及 Migration。 - 使用 FastAPI Dependency
+Injection 管理依賴。 - 建立可維護的分層專案結構。 - 實作
+Authentication、JWT 及 Role-Based Access Control。 -
+處理例外、日誌及常見錯誤情境。 - 使用 Pytest 測試 API。 - 使用 Docker 及
+Docker Compose 部署服務。
+
+技術組合
+
+-   Python
+-   FastAPI
+-   Pydantic
+-   SQLAlchemy 2.0
+-   MariaDB
+-   Alembic
+-   JWT / OAuth2 相關概念
+-   Pytest
+-   Uvicorn
+-   Docker / Docker Compose
+-   uv
+-   Git
+
+  -----------------------------
+  Week 1：FastAPI 基礎與 HTTP
+  -----------------------------
+
+學習目標： 理解 HTTP 與 REST API 的基本運作方式，能建立基本 FastAPI
+應用程式。
+
+學習範圍： 1. Client、Server 與 API 的基本概念 2. HTTP Request 與 HTTP
+Response 3. REST API 設計原則 4. HTTP
+Methods：GET、POST、PUT、PATCH、DELETE 5. Path Parameters 6. Query
+Parameters 7. Request Body 8. HTTP Status Codes 9. FastAPI Application
+基本結構 10. Uvicorn 基本啟動方式 11. Swagger UI 與 OpenAPI 文件
+
+實作練習： - 建立商品 API。 - 實作商品列表查詢。 - 實作單筆商品查詢。 -
+實作新增、修改及刪除商品。 - 使用 Swagger UI 測試各個 Endpoint。
+
+驗收標準： - 能解釋 Request 如何進入 FastAPI，並形成 Response。 - 能分辨
+Path Parameter、Query Parameter 與 Request Body。 - 能依照 API
+情境選擇合理的 HTTP Method 和 Status Code。
+
+官方教材： https://fastapi.tiangolo.com/tutorial/first-steps/
+
+  -----------------------------
+  Week 2：Pydantic 與資料驗證
+  -----------------------------
+
+學習目標： 理解 API 資料結構、輸入驗證及輸出資料控制。
+
+學習範圍： 1. Pydantic BaseModel 2. Python Type Hints 與 Pydantic 的關係
+3. Field 與欄位限制 4. Optional、Union Types 5. Nested Models 6. Request
+Validation 7. Response Model 8. Serialization 與 Deserialization 9.
+Pydantic Settings 10. Request Schema、Database Model、Response Schema
+的職責區分
+
+實作練習： - 設計商品新增及修改的 Request Schema。 -
+限制商品名稱不可為空。 - 限制商品價格不可小於零。 -
+限制庫存必須是非負整數。 - 設計 Response
+Schema，避免回傳不應公開的內部欄位。 - 測試不合法資料的驗證結果。
+
+驗收標準： - 能自行設計 Request Schema 和 Response Schema。 - 能解釋為何
+API Schema 不應直接與 Database Model 混為一談。 - 能理解驗證失敗時
+FastAPI 的回應方式。
+
+官方教材： https://fastapi.tiangolo.com/tutorial/
+
+Pydantic 文件： https://docs.pydantic.dev/latest/
+
+  --------------------------------
+  Week 3–4：Database Integration
+  --------------------------------
+
+學習目標： 將 FastAPI 連接至 MariaDB，並建立可靠的資料存取流程。
+
+學習範圍： 1. SQLAlchemy 2.0 基本概念 2. ORM 與 SQL 的關係 3. Database
+Engine 4. Database Connection 5. Session 與 Session Lifecycle 6.
+SQLAlchemy Models 7. CRUD 操作 8. 一對多及多對多 Relationship 9.
+Transaction 10. Commit 與 Rollback 11. 資料庫錯誤處理 12. Connection
+Pool 基本概念 13. Alembic Database Migration 14.
+資料庫設定與環境變數管理
+
+實作練習： 使用 MariaDB 建立 Retail Management API
+的資料表及資料存取功能： - Products - Categories - Inventory -
+Suppliers - Orders
+
+實作各項資料的新增、查詢、修改及刪除，並建立必要的資料表關聯。
+
+驗收標準： - API 能正確讀取及寫入 MariaDB。 - 不會在每個 Endpoint
+中重複建立資料庫連線。 - 能解釋 Engine、Session、Transaction 的用途。 -
+能正確處理 Commit、Rollback。 - 能使用 Alembic 管理資料庫結構變更。
+
+參考文件： FastAPI SQL Databases：
+https://fastapi.tiangolo.com/tutorial/sql-databases/
+
+SQLAlchemy 2.0： https://docs.sqlalchemy.org/en/20/
+
+Alembic： https://alembic.sqlalchemy.org/
+
+  ------------------------------
+  Week 5：Project Architecture
+  ------------------------------
+
+學習目標： 建立容易閱讀、測試、擴充及維護的 FastAPI 專案結構。
+
+學習範圍： 1. APIRouter 2. Dependency Injection 3. Depends() 4. Service
+Layer 5. Repository Pattern 基本概念 6. Config Management 7. Environment
+Variables 8. Middleware 9. Application Lifecycle 10. 模組之間的職責分工
+11. API Router、商業邏輯及資料存取的分離
+
+建議專案結構：
+
+app/ main.py core/ config.py security.py api/ routes/ products.py
+users.py models/ schemas/ services/ repositories/ database/ session.py
+tests/
+
+實作練習： - 將原本集中在 main.py 的 API 拆分至 APIRouter。 -
+將商業邏輯移至 Service Layer。 - 將資料庫存取邏輯集中管理。 - 使用
+Depends() 管理資料庫 Session 等共用依賴。 - 將設定值移至環境設定。
+
+驗收標準： - 能說明各資料夾及模組的職責。 - 新增 API
+功能時，不需要將路由、商業邏輯及資料庫操作全部寫在同一個檔案。 - 能理解
+Dependency Injection 如何降低模組耦合。
+
+官方教材： https://fastapi.tiangolo.com/tutorial/dependencies/
+
+  ----------------------------------------
+  Week 6：Authentication & Authorization
+  ----------------------------------------
+
+學習目標： 建立基本的使用者登入、Token 驗證及角色權限控制。
+
+學習範圍： 1. Authentication 與 Authorization 的差異 2. Password Hashing
+3. OAuth2 Password Flow 的概念 4. JWT Access Token 5. Token 產生及驗證
+6. Token Expiration 7. 使用 Depends() 保護 Endpoint 8. Role-Based Access
+Control（RBAC） 9. 401 Unauthorized 與 403 Forbidden 10.
+基本安全設定及敏感資訊管理
+
+實作練習： 建立使用者系統及以下角色： - Admin：管理所有商品與使用者。 -
+Manager：管理商品與庫存。 - Staff：查詢商品及建立訂單。 -
+Guest：查詢公開商品。
+
+驗收標準： - 未登入使用者不能存取受保護的 API。 -
+不同角色只能執行授權範圍內的操作。 - 密碼不以明文儲存。 - 能辨識 Token
+過期、無效及權限不足等情況。 - 能區分 Authentication 與 Authorization。
+
+官方教材： https://fastapi.tiangolo.com/tutorial/security/
+
+  ----------------------------------
+  Week 7：Error Handling & Testing
+  ----------------------------------
+
+學習目標： 讓 API
+在正常及異常情況下都有可預期的行為，並能透過測試驗證功能。
+
+學習範圍： 1. HTTPException 2. Custom Exception 3. Exception Handler 4.
+Logging 5. Python logging 基本使用 6. Pytest 7. FastAPI TestClient 8.
+Dependency Overrides 9. Unit Testing 10. Integration Testing 11. Test
+Database 12. 測試資料準備及清理 13. 常見 API 錯誤情境
+
+實作練習： - 測試新增商品成功。 - 測試商品價格為負數時的驗證結果。 -
+測試查詢不存在的商品。 - 測試資料庫錯誤情境。 -
+測試未授權使用者嘗試刪除商品。 - 測試不同角色的權限限制。
+
+驗收標準： - 能為主要 API 撰寫測試。 - 能分辨 Unit Test 與 Integration
+Test。 - 能替換測試環境中的依賴或資料庫。 - 能從 Log
+及測試結果定位問題。
+
+Pytest： https://docs.pytest.org/en/stable/
+
+  ----------------------------------------
+  Week 8：Deployment & Production Basics
+  ----------------------------------------
+
+學習目標： 將 FastAPI 與 MariaDB 部署成可運作、可檢查及可維護的服務。
+
+學習範圍： 1. Uvicorn 2. Development 與 Production 的差異 3. Docker
+基本概念 4. Dockerfile 5. Docker Compose 6. Container Networking 7.
+Environment Variables 8. Production Database Connection 9. Persistent
+Volume 10. Logging 11. Health Check Endpoint 12. API Documentation 13.
+基本安全設定 14. 服務更新及重新部署
+
+實作練習： 使用 Docker Compose 部署： - FastAPI - MariaDB
+
+部署要求： - FastAPI 能正常連接 MariaDB。 - Container
+重啟後資料仍然存在。 - 使用 .env 管理環境設定。 - 能查看 API
+執行日誌。 - 能更新程式碼並重新部署。 - 能透過 Health Check
+確認服務狀態。
+
+驗收標準： - 能在本機以 Docker Compose 啟動完整服務。 - 能理解
+Container、Image、Volume、Network 的基本用途。 -
+能處理基本部署設定及常見啟動錯誤。
+
+Docker 文件： https://docs.docker.com/
+
+  -------------------------------------
+  最終整合專案：Retail Management API
+  -------------------------------------
+
+將前面各階段的知識整合成一個完整的 API 專案。
+
+功能模組：
+
+1.  User
+    -   使用者註冊
+    -   使用者登入
+    -   使用者資料管理
+2.  Authentication
+    -   JWT Access Token
+    -   Token 驗證
+    -   角色權限控制
+3.  Products
+    -   商品新增
+    -   商品查詢
+    -   商品修改
+    -   商品刪除
+4.  Inventory
+    -   庫存查詢
+    -   庫存調整
+    -   庫存異動紀錄
+5.  Suppliers
+    -   供應商管理
+    -   供應商資料查詢
+6.  Orders
+    -   建立訂單
+    -   查詢訂單
+    -   訂單狀態管理
+7.  Reports
+    -   庫存統計
+    -   銷售統計
+8.  System
+    -   Logging
+    -   Error Handling
+    -   API Testing
+    -   Health Check
+    -   Docker Deployment
+
+建議分層架構：
+
+API Client / Swagger UI | v FastAPI / API Router | v Service Layer /
+Business Logic | v Repository / SQLAlchemy | v MariaDB
+
+  -----------------------
+  Standard 能力驗收清單
+  -----------------------
+
+完成學習後，逐項確認自己是否能夠獨立完成：
+
+[ ] 建立 FastAPI 專案及設計 REST API [ ] 使用 Pydantic 建立資料驗證及
+Response Schema [ ] 使用 SQLAlchemy 操作 MariaDB [ ] 管理 Database
+Session 和 Transaction [ ] 使用 Dependency Injection 管理共用依賴 [ ]
+設計合理的專案目錄及分層架構 [ ] 實作 JWT Authentication 和 RBAC [ ]
+處理 Exception 和 Logging [ ] 使用 Pytest 撰寫 API 測試 [ ] 使用 Docker
+部署及維護 API
+
+評估原則：
+不只是能讓程式執行，也必須能解釋資料流、主要程式碼的責任、錯誤處理方式，以及如何驗證功能是否正確。
+
+  ------------------------------
+  暫不列入本階段必修的進階主題
+  ------------------------------
+
+以下主題可在完成 Standard Roadmap 後再學習：
+
+-   Redis
+-   Celery / Distributed Task Queue
+-   Microservices
+-   Kubernetes
+-   WebSocket
+-   Advanced Async Programming
+-   大規模系統效能調校
+-   分散式系統設計
+
+先建立穩定、可測試、可部署的單體 FastAPI
+Application，再逐步學習進階架構。
+
+  --------------
+  建議學習方法
+  --------------
+
+1.  每次只學習一個技術概念。
+2.  先理解需求及資料流，再開始實作。
+3.  閱讀官方文件及範例。
+4.  寫出偽代碼，先整理預期步驟。
+5.  使用 Codex 等 AI
+    工具協助產生實作，但不直接把生成結果當成已掌握的知識。
+6.  逐段閱讀程式碼，理解輸入、輸出及執行流程。
+7.  執行程式並測試正常與異常情境。
+8.  遇到錯誤時先閱讀 Traceback，提出原因假設並嘗試修正。
+9.  每個階段通過驗收後，再進入下一個階段。
+10. 優先將學習成果整合進 AI RetailOps 專案，避免建立互不相關的練習成果。
+
+核心原則： 學習的目標不是背誦 FastAPI 語法，也不是讓 AI
+替自己完成整個專案；而是能讀懂、解釋、驗證、除錯及維護自己參與建立的系統。
