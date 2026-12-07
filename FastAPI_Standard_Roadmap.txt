@@ -1,306 +1,596 @@
 FastAPI Standard 程度學習 Roadmap
+======================================
 
-目標與定位
+一、目標與定位
+--------------
 
 目標：具備獨立開發、測試、部署及維護 REST API 的實務能力。
 
-本 Roadmap 的「Standard」是本計畫定義的實務能力標準，並非 FastAPI
-官方認證或等級。
+本 Roadmap 的「Standard」是本計畫定義的實務能力標準，並非 FastAPI 官方認證或等級。
 
-建議學習週期：8 週 建議投入時間：每週 6–10 小時 預估總時數：48–80 小時
+建議學習週期：10 週（8 週主題學習 + 2 週整合專案）
+建議投入時間：每週 6–10 小時
+預估總時數：60–100 小時
 
-完成後應具備的能力： - 設計及實作 RESTful API。 - 使用 Pydantic
-驗證輸入資料及定義輸出格式。 - 使用 SQLAlchemy 2.0 操作 MariaDB。 -
-管理資料庫 Session、Transaction 及 Migration。 - 使用 FastAPI Dependency
-Injection 管理依賴。 - 建立可維護的分層專案結構。 - 實作
-Authentication、JWT 及 Role-Based Access Control。 -
-處理例外、日誌及常見錯誤情境。 - 使用 Pytest 測試 API。 - 使用 Docker 及
-Docker Compose 部署服務。
+完成後應具備的能力：
+- 設計及實作 RESTful API（含分頁、篩選、排序）。
+- 使用 Pydantic 驗證輸入資料及定義輸出格式。
+- 使用 SQLAlchemy 2.0 操作 MariaDB，包含關聯、聚合查詢。
+- 管理資料庫 Session、Transaction 及 Migration，並處理基本的並發寫入問題。
+- 使用 FastAPI Dependency Injection 管理依賴。
+- 建立可維護的分層專案結構。
+- 實作 Authentication、JWT 及 Role-Based Access Control。
+- 處理例外、日誌及常見錯誤情境。
+- 使用 Pytest 測試 API，並讓測試伴隨每一次功能開發。
+- 使用 Docker 及 Docker Compose 部署服務。
 
-技術組合
 
--   Python
--   FastAPI
--   Pydantic
--   SQLAlchemy 2.0
--   MariaDB
--   Alembic
--   JWT / OAuth2 相關概念
--   Pytest
--   Uvicorn
--   Docker / Docker Compose
--   uv
--   Git
+二、先備條件
+------------
 
-  -----------------------------
-  Week 1：FastAPI 基礎與 HTTP
-  -----------------------------
+開始 Week 1 之前，應已具備以下能力；若不熟悉，請先補足（約需額外 1–2 週）：
 
-學習目標： 理解 HTTP 與 REST API 的基本運作方式，能建立基本 FastAPI
-應用程式。
+- Python 基礎：函式、類別、例外處理、模組與 import。
+- Python Type Hints：int、str、list[int]、dict[str, int]、X | None。
+- 虛擬環境與套件管理：能使用 uv 建立專案、安裝套件。
+- 基本 SQL：SELECT、INSERT、UPDATE、DELETE、WHERE、JOIN、GROUP BY。
+- Git 基本操作：commit、branch、查看 diff。
+- 能在終端機執行指令。
 
-學習範圍： 1. Client、Server 與 API 的基本概念 2. HTTP Request 與 HTTP
-Response 3. REST API 設計原則 4. HTTP
-Methods：GET、POST、PUT、PATCH、DELETE 5. Path Parameters 6. Query
-Parameters 7. Request Body 8. HTTP Status Codes 9. FastAPI Application
-基本結構 10. Uvicorn 基本啟動方式 11. Swagger UI 與 OpenAPI 文件
 
-實作練習： - 建立商品 API。 - 實作商品列表查詢。 - 實作單筆商品查詢。 -
-實作新增、修改及刪除商品。 - 使用 Swagger UI 測試各個 Endpoint。
+三、技術組合
+------------
 
-驗收標準： - 能解釋 Request 如何進入 FastAPI，並形成 Response。 - 能分辨
-Path Parameter、Query Parameter 與 Request Body。 - 能依照 API
-情境選擇合理的 HTTP Method 和 Status Code。
+- Python 3.12+
+- FastAPI
+- Pydantic v2 / pydantic-settings
+- SQLAlchemy 2.0
+- MariaDB（Driver：PyMySQL）
+- Alembic
+- JWT / OAuth2 相關概念（PyJWT、pwdlib 或 passlib）
+- Pytest / FastAPI TestClient
+- Uvicorn
+- Docker / Docker Compose
+- uv
+- Git
 
-官方教材： https://fastapi.tiangolo.com/tutorial/first-steps/
 
-  -----------------------------
-  Week 2：Pydantic 與資料驗證
-  -----------------------------
+四、技術選型約定
+----------------
 
-學習目標： 理解 API 資料結構、輸入驗證及輸出資料控制。
+為避免學習過程中同時處理太多變因，本 Roadmap 統一採用以下做法：
 
-學習範圍： 1. Pydantic BaseModel 2. Python Type Hints 與 Pydantic 的關係
-3. Field 與欄位限制 4. Optional、Union Types 5. Nested Models 6. Request
-Validation 7. Response Model 8. Serialization 與 Deserialization 9.
-Pydantic Settings 10. Request Schema、Database Model、Response Schema
-的職責區分
+1. 同步模式：Endpoint 以 def 撰寫，搭配同步 SQLAlchemy Session。
+   非同步資料庫存取（async Session、asyncmy）列為進階主題。
+   Week 1 仍需理解 def 與 async def 的差異，以及何時不該在 async def 中做阻塞操作。
+2. 金額型別：價格、金額一律使用 Decimal（Pydantic）與 Numeric(10, 2)（資料庫），
+   不使用 float。
+3. 資料庫環境：從 Week 3 起，MariaDB 以 Docker Compose 啟動；
+   開發、測試、部署使用同一種資料庫，不以 SQLite 替代。
+4. 時間欄位：資料庫儲存 UTC，API 回傳 ISO 8601 格式。
+5. SQLAlchemy 2.0 寫法：使用 DeclarativeBase、Mapped、mapped_column 及 select()，
+   不使用 1.x 舊式 Query API。
 
-實作練習： - 設計商品新增及修改的 Request Schema。 -
-限制商品名稱不可為空。 - 限制商品價格不可小於零。 -
-限制庫存必須是非負整數。 - 設計 Response
-Schema，避免回傳不應公開的內部欄位。 - 測試不合法資料的驗證結果。
 
-驗收標準： - 能自行設計 Request Schema 和 Response Schema。 - 能解釋為何
-API Schema 不應直接與 Database Model 混為一談。 - 能理解驗證失敗時
-FastAPI 的回應方式。
+五、每週固定要求
+----------------
 
-官方教材： https://fastapi.tiangolo.com/tutorial/
+以下要求適用於每一週，不再於各週重複列出：
 
-Pydantic 文件： https://docs.pydantic.dev/latest/
+- 測試：本週新增的每個 Endpoint，至少要有一個正常情境與一個異常情境的測試。
+- 版本控制：每完成一個功能就 commit，commit message 說明做了什麼。
+- 可執行：每週結束時，專案能從乾淨環境依照 README 啟動並通過所有測試。
+- 能解釋：能說明本週程式碼中資料從 Request 到 Response 的完整流程。
 
-  --------------------------------
-  Week 3–4：Database Integration
-  --------------------------------
 
-學習目標： 將 FastAPI 連接至 MariaDB，並建立可靠的資料存取流程。
+============================================================
+Week 1：FastAPI 基礎與 HTTP
+============================================================
 
-學習範圍： 1. SQLAlchemy 2.0 基本概念 2. ORM 與 SQL 的關係 3. Database
-Engine 4. Database Connection 5. Session 與 Session Lifecycle 6.
-SQLAlchemy Models 7. CRUD 操作 8. 一對多及多對多 Relationship 9.
-Transaction 10. Commit 與 Rollback 11. 資料庫錯誤處理 12. Connection
-Pool 基本概念 13. Alembic Database Migration 14.
-資料庫設定與環境變數管理
+學習目標：
+理解 HTTP 與 REST API 的基本運作方式，能建立基本 FastAPI 應用程式，並開始撰寫測試。
 
-實作練習： 使用 MariaDB 建立 Retail Management API
-的資料表及資料存取功能： - Products - Categories - Inventory -
-Suppliers - Orders
+學習範圍：
+1. Client、Server 與 API 的基本概念
+2. HTTP Request 與 HTTP Response
+3. REST API 設計原則（資源命名、複數名詞、巢狀資源）
+4. HTTP Methods：GET、POST、PUT、PATCH、DELETE
+5. Path Parameters
+6. Query Parameters
+7. Request Body
+8. HTTP Status Codes
+9. FastAPI Application 基本結構
+10. Uvicorn 基本啟動方式
+11. Swagger UI 與 OpenAPI 文件
+12. def 與 async def 的差異（概念即可）
+13. Pytest 與 FastAPI TestClient 入門
 
-實作各項資料的新增、查詢、修改及刪除，並建立必要的資料表關聯。
+實作練習：
+- 使用 uv 建立專案並安裝 FastAPI。
+- 建立商品 API（資料暫存在記憶體中的 list 或 dict）。
+- 實作商品列表查詢、單筆商品查詢。
+- 實作新增、修改（PUT 與 PATCH）及刪除商品。
+- 使用 Swagger UI 測試各個 Endpoint。
+- 使用 TestClient 為每個 Endpoint 撰寫第一批測試。
 
-驗收標準： - API 能正確讀取及寫入 MariaDB。 - 不會在每個 Endpoint
-中重複建立資料庫連線。 - 能解釋 Engine、Session、Transaction 的用途。 -
-能正確處理 Commit、Rollback。 - 能使用 Alembic 管理資料庫結構變更。
+驗收標準：
+- 能解釋 Request 如何進入 FastAPI，並形成 Response。
+- 能分辨 Path Parameter、Query Parameter 與 Request Body。
+- 能依照 API 情境選擇合理的 HTTP Method 和 Status Code（如 201、204、404）。
+- 能說明 PUT 與 PATCH 的差異。
+- 能執行 pytest 並看懂測試結果。
 
-參考文件： FastAPI SQL Databases：
-https://fastapi.tiangolo.com/tutorial/sql-databases/
+參考文件：
+- https://fastapi.tiangolo.com/tutorial/first-steps/
+- https://fastapi.tiangolo.com/tutorial/testing/
+- https://fastapi.tiangolo.com/async/
 
-SQLAlchemy 2.0： https://docs.sqlalchemy.org/en/20/
 
-Alembic： https://alembic.sqlalchemy.org/
+============================================================
+Week 2：Pydantic 與資料驗證
+============================================================
 
-  ------------------------------
-  Week 5：Project Architecture
-  ------------------------------
+學習目標：
+理解 API 資料結構、輸入驗證及輸出資料控制。
 
-學習目標： 建立容易閱讀、測試、擴充及維護的 FastAPI 專案結構。
+學習範圍：
+1. Pydantic BaseModel
+2. Python Type Hints 與 Pydantic 的關係
+3. Field 與欄位限制
+4. Optional、Union Types（X | None）
+5. Nested Models
+6. Request Validation 與 422 錯誤回應格式
+7. Response Model
+8. Serialization 與 Deserialization（model_dump、model_validate）
+9. Decimal 與金額欄位
+10. Query Parameter 驗證（Query()、分頁參數 limit / offset）
+11. Create、Update、Response Schema 的職責區分
+12. Request Schema、Database Model、Response Schema 的職責區分（概念）
 
-學習範圍： 1. APIRouter 2. Dependency Injection 3. Depends() 4. Service
-Layer 5. Repository Pattern 基本概念 6. Config Management 7. Environment
-Variables 8. Middleware 9. Application Lifecycle 10. 模組之間的職責分工
-11. API Router、商業邏輯及資料存取的分離
+實作練習：
+- 設計商品新增（ProductCreate）及修改（ProductUpdate）的 Request Schema。
+- 限制商品名稱不可為空、長度有上限。
+- 商品價格使用 Decimal，且不可小於零。
+- 限制庫存必須是非負整數。
+- 設計 Response Schema，避免回傳不應公開的內部欄位。
+- 商品列表加入 limit / offset 分頁參數，並限制 limit 上限。
+- 為不合法資料撰寫測試，確認回傳 422 及錯誤內容。
+
+驗收標準：
+- 能自行設計 Request Schema 和 Response Schema。
+- 能解釋為何 API Schema 不應直接與 Database Model 混為一談。
+- 能理解驗證失敗時 FastAPI 的回應方式。
+- 能說明金額為何不使用 float。
+
+參考文件：
+- https://fastapi.tiangolo.com/tutorial/body/
+- https://fastapi.tiangolo.com/tutorial/response-model/
+- https://docs.pydantic.dev/latest/
+
+
+============================================================
+Week 3：Database 基礎 — 單表 CRUD 與 Migration
+============================================================
+
+學習目標：
+將 FastAPI 連接至 MariaDB，建立單一資料表的完整資料存取流程。
+
+學習範圍：
+1. 使用 Docker Compose 啟動 MariaDB（只啟動資料庫，Docker 細節留到 Week 8）
+2. SQLAlchemy 2.0 基本概念
+3. ORM 與 SQL 的關係
+4. Database Engine 與 Database URL
+5. Session 與 Session Lifecycle
+6. Depends() 基本用法：以 get_db 提供 Session
+7. APIRouter 基本用法：將商品路由獨立成一個檔案
+8. SQLAlchemy Models（DeclarativeBase、Mapped、mapped_column）
+9. 單表 CRUD 操作（select、add、delete）
+10. Commit 與 Rollback
+11. Alembic 初始化、產生 Migration、升級與降級
+12. 資料庫連線字串以環境變數管理（.env）
+13. Connection Pool 基本概念（了解即可）
+
+實作練習：
+- 撰寫 compose.yaml，以 Docker 啟動 MariaDB 並掛載 Volume。
+- 建立 Product Model 及第一個 Alembic Migration。
+- 將 Week 1–2 的記憶體版商品 API 改為讀寫 MariaDB。
+- 使用 Depends(get_db) 取得 Session，不在 Endpoint 內自行建立連線。
+- 將商品路由移到獨立的 APIRouter 檔案。
+- 新增一個欄位（如 sku），練習產生及套用第二個 Migration。
+
+驗收標準：
+- API 能正確讀取及寫入 MariaDB。
+- 不會在每個 Endpoint 中重複建立資料庫連線。
+- 能解釋 Engine、Session、Transaction 的用途。
+- 能說明 get_db 中 yield 前後各負責什麼。
+- 能使用 Alembic 管理資料庫結構變更，並能從乾淨資料庫重建所有資料表。
+
+參考文件：
+- https://fastapi.tiangolo.com/tutorial/sql-databases/
+- https://fastapi.tiangolo.com/tutorial/dependencies/dependencies-with-yield/
+- https://docs.sqlalchemy.org/en/20/tutorial/
+- https://alembic.sqlalchemy.org/
+
+
+============================================================
+Week 4：Database 進階 — 關聯、交易與查詢
+============================================================
+
+學習目標：
+建立多資料表的關聯，並正確處理跨資料表寫入的交易與並發問題。
+
+學習範圍：
+1. 一對多 Relationship（Category → Products）
+2. 多對多 Relationship（Products ↔ Suppliers）
+3. Association Object（Order → OrderItem → Product）
+4. Foreign Key 與 ON DELETE 行為
+5. Relationship 載入方式與 N+1 問題（selectinload、joinedload）
+6. Transaction：多筆寫入必須同時成功或同時失敗
+7. 並發寫入問題：超賣（Lost Update）
+8. 原子更新（UPDATE ... SET stock = stock - :qty WHERE stock >= :qty）
+   或 SELECT ... FOR UPDATE
+9. 資料庫錯誤處理（IntegrityError：重複值、外鍵不存在）
+10. 列表查詢：篩選、排序、分頁
+11. 聚合查詢基礎（func.count、func.sum、group_by）
+
+實作練習：
+建立 Retail Management API 的資料表及存取功能：
+- Categories：分類 CRUD，商品屬於一個分類。
+- Suppliers：供應商 CRUD，商品可由多個供應商提供。
+- Inventory：商品庫存數量。
+- Orders / OrderItems：建立訂單時，在同一個 Transaction 中：
+  1. 建立訂單及訂單明細
+  2. 扣除各商品庫存
+  3. 任一商品庫存不足時，整筆訂單 Rollback 並回傳 409
+- 商品列表支援依分類篩選、依價格排序、分頁。
+- 寫一個簡單的統計查詢：各分類的商品數量。
+
+驗收標準：
+- 能正確建立及查詢一對多、多對多關聯。
+- 能說明訂單建立為何必須在同一個 Transaction 中完成。
+- 能說明兩個請求同時購買最後一件商品時會發生什麼事，以及本專案如何避免超賣。
+- 違反唯一值或外鍵限制時，API 回傳合理的錯誤，而不是 500。
+- 能辨識並修正一個 N+1 查詢。
+
+參考文件：
+- https://docs.sqlalchemy.org/en/20/orm/basic_relationships.html
+- https://docs.sqlalchemy.org/en/20/orm/queryguide/relationships.html
+- https://docs.sqlalchemy.org/en/20/orm/session_transaction.html
+
+
+============================================================
+Week 5：Project Architecture
+============================================================
+
+學習目標：
+建立容易閱讀、測試、擴充及維護的 FastAPI 專案結構。
+
+（APIRouter 與 Depends(get_db) 已在 Week 3 使用，本週重點是分層與職責劃分。）
+
+學習範圍：
+1. Dependency Injection 原理：依賴鏈、可重用的依賴、依賴的生命週期
+2. Service Layer：商業邏輯集中管理
+3. Repository Pattern 基本概念：資料存取集中管理
+4. Config Management：pydantic-settings 與 .env
+5. Middleware（如記錄每個請求的處理時間）
+6. Application Lifecycle（lifespan：啟動與關閉時的處理）
+7. CORS 設定
+8. 模組之間的職責分工
+9. API Router、商業邏輯及資料存取的分離
 
 建議專案結構：
 
-app/ main.py core/ config.py security.py api/ routes/ products.py
-users.py models/ schemas/ services/ repositories/ database/ session.py
+app/
+  main.py
+  core/
+    config.py
+    security.py
+  api/
+    deps.py
+    routes/
+      products.py
+      categories.py
+      suppliers.py
+      orders.py
+      users.py
+  models/
+  schemas/
+  services/
+  repositories/
+  database/
+    session.py
+alembic/
 tests/
+compose.yaml
+pyproject.toml
+.env.example
 
-實作練習： - 將原本集中在 main.py 的 API 拆分至 APIRouter。 -
-將商業邏輯移至 Service Layer。 - 將資料庫存取邏輯集中管理。 - 使用
-Depends() 管理資料庫 Session 等共用依賴。 - 將設定值移至環境設定。
+實作練習：
+- 將訂單建立流程（Week 4）拆成 Router → Service → Repository。
+- 將商業規則（如庫存不足判斷）移至 Service Layer。
+- 將資料庫查詢集中至 Repository。
+- 將所有設定值移至 pydantic-settings，並提供 .env.example。
+- 加入一個記錄請求處理時間的 Middleware。
+- 設定 CORS 允許指定的前端來源。
+- 重構後所有既有測試仍須通過。
 
-驗收標準： - 能說明各資料夾及模組的職責。 - 新增 API
-功能時，不需要將路由、商業邏輯及資料庫操作全部寫在同一個檔案。 - 能理解
-Dependency Injection 如何降低模組耦合。
+驗收標準：
+- 能說明各資料夾及模組的職責。
+- 新增 API 功能時，不需要將路由、商業邏輯及資料庫操作全部寫在同一個檔案。
+- 能理解 Dependency Injection 如何降低模組耦合。
+- 能說明某段邏輯應該放在 Router、Service 還是 Repository，並給出理由。
 
-官方教材： https://fastapi.tiangolo.com/tutorial/dependencies/
+參考文件：
+- https://fastapi.tiangolo.com/tutorial/dependencies/
+- https://fastapi.tiangolo.com/tutorial/bigger-applications/
+- https://fastapi.tiangolo.com/advanced/settings/
+- https://fastapi.tiangolo.com/advanced/events/
 
-  ----------------------------------------
-  Week 6：Authentication & Authorization
-  ----------------------------------------
 
-學習目標： 建立基本的使用者登入、Token 驗證及角色權限控制。
+============================================================
+Week 6：Authentication & Authorization
+============================================================
 
-學習範圍： 1. Authentication 與 Authorization 的差異 2. Password Hashing
-3. OAuth2 Password Flow 的概念 4. JWT Access Token 5. Token 產生及驗證
-6. Token Expiration 7. 使用 Depends() 保護 Endpoint 8. Role-Based Access
-Control（RBAC） 9. 401 Unauthorized 與 403 Forbidden 10.
-基本安全設定及敏感資訊管理
+學習目標：
+建立基本的使用者登入、Token 驗證及角色權限控制。
 
-實作練習： 建立使用者系統及以下角色： - Admin：管理所有商品與使用者。 -
-Manager：管理商品與庫存。 - Staff：查詢商品及建立訂單。 -
-Guest：查詢公開商品。
+學習範圍：
+1. Authentication 與 Authorization 的差異
+2. Password Hashing
+3. OAuth2 Password Flow 的概念
+4. JWT Access Token 結構（Header、Payload、Signature）
+5. Token 產生及驗證
+6. Token Expiration
+7. 使用 Depends() 保護 Endpoint（get_current_user）
+8. Role-Based Access Control（RBAC）
+9. 401 Unauthorized 與 403 Forbidden
+10. 基本安全設定及敏感資訊管理（SECRET_KEY 不進版本控制）
 
-驗收標準： - 未登入使用者不能存取受保護的 API。 -
-不同角色只能執行授權範圍內的操作。 - 密碼不以明文儲存。 - 能辨識 Token
-過期、無效及權限不足等情況。 - 能區分 Authentication 與 Authorization。
+實作練習：
+建立使用者系統。角色定義如下：
+- Admin：管理所有商品、使用者及訂單。
+- Manager：管理商品、分類、供應商與庫存。
+- Staff：查詢商品及建立訂單。
+- 未登入使用者（Guest）：不需 Token，只能查詢公開商品。
+  Guest 不是資料庫中的角色，而是「沒有帶 Token」的請求。
 
-官方教材： https://fastapi.tiangolo.com/tutorial/security/
+並完成：
+- 使用者註冊（預設為 Staff，只有 Admin 能變更角色）及登入。
+- 撰寫可重用的權限依賴，例如 require_roles("admin", "manager")。
+- 為每種角色撰寫權限測試（可存取與不可存取各至少一個）。
 
-  ----------------------------------
-  Week 7：Error Handling & Testing
-  ----------------------------------
+驗收標準：
+- 未登入使用者不能存取受保護的 API。
+- 不同角色只能執行授權範圍內的操作。
+- 密碼不以明文儲存。
+- 能辨識 Token 過期、無效及權限不足等情況，並回傳正確的 401 或 403。
+- 能區分 Authentication 與 Authorization。
 
-學習目標： 讓 API
-在正常及異常情況下都有可預期的行為，並能透過測試驗證功能。
+參考文件：
+- https://fastapi.tiangolo.com/tutorial/security/
 
-學習範圍： 1. HTTPException 2. Custom Exception 3. Exception Handler 4.
-Logging 5. Python logging 基本使用 6. Pytest 7. FastAPI TestClient 8.
-Dependency Overrides 9. Unit Testing 10. Integration Testing 11. Test
-Database 12. 測試資料準備及清理 13. 常見 API 錯誤情境
 
-實作練習： - 測試新增商品成功。 - 測試商品價格為負數時的驗證結果。 -
-測試查詢不存在的商品。 - 測試資料庫錯誤情境。 -
-測試未授權使用者嘗試刪除商品。 - 測試不同角色的權限限制。
+============================================================
+Week 7：Error Handling、Logging & 進階測試
+============================================================
 
-驗收標準： - 能為主要 API 撰寫測試。 - 能分辨 Unit Test 與 Integration
-Test。 - 能替換測試環境中的依賴或資料庫。 - 能從 Log
-及測試結果定位問題。
+學習目標：
+讓 API 在正常及異常情況下都有可預期的行為，並建立可靠的測試環境。
 
-Pytest： https://docs.pytest.org/en/stable/
+（基本測試已在每週累積，本週重點是錯誤處理的一致性與測試環境的隔離。）
 
-  ----------------------------------------
-  Week 8：Deployment & Production Basics
-  ----------------------------------------
+學習範圍：
+1. HTTPException
+2. Custom Exception（如 NotFoundError、InsufficientStockError）
+3. Exception Handler：將自訂例外轉換為一致的錯誤回應格式
+4. Python logging 基本使用：Logger、Level、Handler、Format
+5. 應記錄與不應記錄的內容（不記錄密碼、Token）
+6. Pytest Fixture 與 conftest.py
+7. Dependency Overrides
+8. Unit Testing 與 Integration Testing
+9. Test Database：以獨立的 MariaDB 測試資料庫執行測試
+10. 測試資料準備及清理（每個測試互不影響）
+11. 測試覆蓋率（pytest-cov）
+12. 常見 API 錯誤情境
 
-學習目標： 將 FastAPI 與 MariaDB 部署成可運作、可檢查及可維護的服務。
+實作練習：
+- 定義統一的錯誤回應格式，例如 {"error": {"code": "...", "message": "..."}}。
+- 將 Service Layer 拋出的自訂例外，透過 Exception Handler 轉為 HTTP 回應。
+- 加入 logging，記錄請求、錯誤及重要的商業事件（如訂單建立）。
+- 建立測試專用的 MariaDB 資料庫，並以 Fixture 管理 Session 及資料清理。
+- 使用 Dependency Overrides 替換資料庫 Session 及目前使用者。
+- 為 Service Layer 撰寫不經過 HTTP 的 Unit Test。
+- 補齊測試：資料庫錯誤、庫存不足、未授權刪除、各角色權限。
 
-學習範圍： 1. Uvicorn 2. Development 與 Production 的差異 3. Docker
-基本概念 4. Dockerfile 5. Docker Compose 6. Container Networking 7.
-Environment Variables 8. Production Database Connection 9. Persistent
-Volume 10. Logging 11. Health Check Endpoint 12. API Documentation 13.
-基本安全設定 14. 服務更新及重新部署
+驗收標準：
+- 所有錯誤回應格式一致，且不會將內部錯誤細節暴露給 Client。
+- 能分辨 Unit Test 與 Integration Test，並說明各自適合測什麼。
+- 能替換測試環境中的依賴或資料庫。
+- 測試可以重複執行、任意順序執行，結果一致。
+- 能從 Log 及測試結果定位問題。
 
-實作練習： 使用 Docker Compose 部署： - FastAPI - MariaDB
+參考文件：
+- https://fastapi.tiangolo.com/tutorial/handling-errors/
+- https://fastapi.tiangolo.com/advanced/testing-dependencies/
+- https://docs.pytest.org/en/stable/
+- https://docs.python.org/3/howto/logging.html
 
-部署要求： - FastAPI 能正常連接 MariaDB。 - Container
-重啟後資料仍然存在。 - 使用 .env 管理環境設定。 - 能查看 API
-執行日誌。 - 能更新程式碼並重新部署。 - 能透過 Health Check
-確認服務狀態。
 
-驗收標準： - 能在本機以 Docker Compose 啟動完整服務。 - 能理解
-Container、Image、Volume、Network 的基本用途。 -
-能處理基本部署設定及常見啟動錯誤。
+============================================================
+Week 8：Deployment & Production Basics
+============================================================
 
-Docker 文件： https://docs.docker.com/
+學習目標：
+將 FastAPI 與 MariaDB 部署成可運作、可檢查及可維護的服務。
 
-  -------------------------------------
-  最終整合專案：Retail Management API
-  -------------------------------------
+（MariaDB 已從 Week 3 起以 Docker 執行，本週加入 FastAPI 容器並完成完整部署。）
 
-將前面各階段的知識整合成一個完整的 API 專案。
+學習範圍：
+1. Docker 基本概念：Image、Container、Volume、Network
+2. Dockerfile（以 uv 安裝依賴、減少 Image 大小）
+3. Docker Compose 多服務編排
+4. Container Networking（API 以服務名稱連線至 DB）
+5. depends_on 與 healthcheck：等待資料庫就緒再啟動 API
+6. 啟動時執行 Alembic Migration
+7. Development 與 Production 的差異（reload、debug、workers、docs 是否公開）
+8. Environment Variables 與 .env
+9. Persistent Volume
+10. 容器日誌（docker compose logs）
+11. Health Check Endpoint（含資料庫連線檢查）
+12. 服務更新及重新部署
 
-功能模組：
+實作練習：
+使用 Docker Compose 部署：
+- FastAPI
+- MariaDB
 
-1.  User
-    -   使用者註冊
-    -   使用者登入
-    -   使用者資料管理
-2.  Authentication
-    -   JWT Access Token
-    -   Token 驗證
-    -   角色權限控制
-3.  Products
-    -   商品新增
-    -   商品查詢
-    -   商品修改
-    -   商品刪除
-4.  Inventory
-    -   庫存查詢
-    -   庫存調整
-    -   庫存異動紀錄
-5.  Suppliers
-    -   供應商管理
-    -   供應商資料查詢
-6.  Orders
-    -   建立訂單
-    -   查詢訂單
-    -   訂單狀態管理
-7.  Reports
-    -   庫存統計
-    -   銷售統計
-8.  System
-    -   Logging
-    -   Error Handling
-    -   API Testing
-    -   Health Check
-    -   Docker Deployment
+部署要求：
+- FastAPI 能正常連接 MariaDB。
+- 資料庫就緒後 API 才啟動，並自動套用 Migration。
+- Container 重啟後資料仍然存在。
+- 使用 .env 管理環境設定，.env 不進版本控制。
+- 能查看 API 執行日誌。
+- 能更新程式碼並重新部署。
+- 能透過 Health Check 確認服務及資料庫狀態。
+
+驗收標準：
+- 能在本機以 docker compose up 從零啟動完整服務。
+- 能理解 Container、Image、Volume、Network 的基本用途。
+- 能處理基本部署設定及常見啟動錯誤（如資料庫尚未就緒、連線字串錯誤、Port 衝突）。
+
+參考文件：
+- https://fastapi.tiangolo.com/deployment/docker/
+- https://docs.astral.sh/uv/guides/integration/docker/
+- https://docs.docker.com/compose/
+
+
+============================================================
+Week 9–10：最終整合專案 — Retail Management API
+============================================================
+
+學習目標：
+將前面各階段的知識整合成一個完整、可測試、可部署的 API 專案。
+
+Week 1–8 已完成的部分直接沿用，本階段補齊尚未實作的功能，並做整體檢視。
+
+功能模組（★ 為本階段新增或需補強的部分）：
+
+1. User
+   - 使用者註冊
+   - 使用者登入
+   - 使用者資料管理 ★（修改個人資料、變更密碼、Admin 停用帳號）
+2. Authentication
+   - JWT Access Token
+   - Token 驗證
+   - 角色權限控制
+3. Products / Categories / Suppliers
+   - 商品、分類、供應商的新增、查詢、修改、刪除
+   - 商品搜尋、篩選、排序、分頁
+4. Inventory
+   - 庫存查詢
+   - 庫存調整 ★（進貨、盤點調整，需填寫原因）
+   - 庫存異動紀錄 ★（每次異動寫入一筆紀錄：數量變化、原因、操作者、時間）
+5. Orders
+   - 建立訂單
+   - 查詢訂單（Staff 只能看自己建立的訂單）★
+   - 訂單狀態管理 ★（pending → paid → shipped / cancelled，
+     取消訂單需回補庫存，且不允許不合法的狀態轉換）
+6. Reports ★
+   - 庫存統計：低庫存商品清單、各分類庫存總值
+   - 銷售統計：指定期間的銷售額、熱銷商品排行
+7. System
+   - Logging
+   - Error Handling
+   - API Testing（主要流程的測試覆蓋率達 80% 以上）
+   - Health Check
+   - Docker Deployment
+   - README：專案說明、啟動方式、API 概覽、環境變數說明
+
+建議時間分配：
+- Week 9：Inventory 異動紀錄、訂單狀態管理、Reports，以及對應的測試。
+- Week 10：使用者資料管理、補齊測試、整體重構、撰寫 README、完整部署演練。
 
 建議分層架構：
 
-API Client / Swagger UI | v FastAPI / API Router | v Service Layer /
-Business Logic | v Repository / SQLAlchemy | v MariaDB
+  API Client / Swagger UI
+          |
+          v
+  FastAPI / API Router
+          |
+          v
+  Service Layer / Business Logic
+          |
+          v
+  Repository / SQLAlchemy
+          |
+          v
+  MariaDB
 
-  -----------------------
-  Standard 能力驗收清單
-  -----------------------
+驗收標準：
+- 從乾淨環境 clone 專案後，依照 README 能啟動服務並通過所有測試。
+- 庫存數量與庫存異動紀錄的加總一致。
+- 訂單狀態轉換、取消回補庫存都在 Transaction 中完成，且有測試覆蓋。
+- 能向他人完整說明一個請求（例如建立訂單）經過的每一層及各層的責任。
+
+
+============================================================
+Standard 能力驗收清單
+============================================================
 
 完成學習後，逐項確認自己是否能夠獨立完成：
 
-[ ] 建立 FastAPI 專案及設計 REST API [ ] 使用 Pydantic 建立資料驗證及
-Response Schema [ ] 使用 SQLAlchemy 操作 MariaDB [ ] 管理 Database
-Session 和 Transaction [ ] 使用 Dependency Injection 管理共用依賴 [ ]
-設計合理的專案目錄及分層架構 [ ] 實作 JWT Authentication 和 RBAC [ ]
-處理 Exception 和 Logging [ ] 使用 Pytest 撰寫 API 測試 [ ] 使用 Docker
-部署及維護 API
+[ ] 建立 FastAPI 專案及設計 REST API（含分頁、篩選、排序）
+[ ] 使用 Pydantic 建立資料驗證及 Response Schema
+[ ] 使用 SQLAlchemy 操作 MariaDB，包含關聯及聚合查詢
+[ ] 管理 Database Session 和 Transaction，並避免超賣等並發問題
+[ ] 使用 Alembic 管理資料庫結構變更
+[ ] 使用 Dependency Injection 管理共用依賴
+[ ] 設計合理的專案目錄及分層架構
+[ ] 實作 JWT Authentication 和 RBAC
+[ ] 處理 Exception 和 Logging，錯誤回應格式一致
+[ ] 使用 Pytest 撰寫 Unit Test 與 Integration Test
+[ ] 使用 Docker 部署及維護 API
 
 評估原則：
 不只是能讓程式執行，也必須能解釋資料流、主要程式碼的責任、錯誤處理方式，以及如何驗證功能是否正確。
 
-  ------------------------------
-  暫不列入本階段必修的進階主題
-  ------------------------------
+
+============================================================
+暫不列入本階段必修的進階主題
+============================================================
 
 以下主題可在完成 Standard Roadmap 後再學習：
 
--   Redis
--   Celery / Distributed Task Queue
--   Microservices
--   Kubernetes
--   WebSocket
--   Advanced Async Programming
--   大規模系統效能調校
--   分散式系統設計
+- Async SQLAlchemy 與 Advanced Async Programming
+- Refresh Token、OAuth2 第三方登入
+- Redis / Cache
+- Celery / Distributed Task Queue
+- WebSocket
+- Microservices
+- Kubernetes
+- CI/CD Pipeline
+- 大規模系統效能調校
+- 分散式系統設計
 
-先建立穩定、可測試、可部署的單體 FastAPI
-Application，再逐步學習進階架構。
+先建立穩定、可測試、可部署的單體 FastAPI Application，再逐步學習進階架構。
 
-  --------------
-  建議學習方法
-  --------------
 
-1.  每次只學習一個技術概念。
-2.  先理解需求及資料流，再開始實作。
-3.  閱讀官方文件及範例。
-4.  寫出偽代碼，先整理預期步驟。
-5.  使用 Codex 等 AI
-    工具協助產生實作，但不直接把生成結果當成已掌握的知識。
-6.  逐段閱讀程式碼，理解輸入、輸出及執行流程。
-7.  執行程式並測試正常與異常情境。
-8.  遇到錯誤時先閱讀 Traceback，提出原因假設並嘗試修正。
-9.  每個階段通過驗收後，再進入下一個階段。
-10. 優先將學習成果整合進 AI RetailOps 專案，避免建立互不相關的練習成果。
+============================================================
+建議學習方法
+============================================================
 
-核心原則： 學習的目標不是背誦 FastAPI 語法，也不是讓 AI
-替自己完成整個專案；而是能讀懂、解釋、驗證、除錯及維護自己參與建立的系統。
+1. 每次只學習一個技術概念。
+2. 先理解需求及資料流，再開始實作。
+3. 閱讀官方文件及範例。
+4. 寫出偽代碼，先整理預期步驟。
+5. 先寫測試或至少先想好測試情境，再實作功能。
+6. 使用 Codex 等 AI 工具協助產生實作，但不直接把生成結果當成已掌握的知識。
+7. 逐段閱讀程式碼，理解輸入、輸出及執行流程。
+8. 執行程式並測試正常與異常情境。
+9. 遇到錯誤時先閱讀 Traceback，提出原因假設並嘗試修正。
+10. 每個階段通過驗收後，再進入下一個階段；若某週未通過，寧可延長該週，不要跳過。
+11. 所有練習都累積在同一個 Retail Management API 專案中，避免建立互不相關的練習成果。
+
+核心原則：
+學習的目標不是背誦 FastAPI 語法，也不是讓 AI 替自己完成整個專案；
+而是能讀懂、解釋、驗證、除錯及維護自己參與建立的系統。
